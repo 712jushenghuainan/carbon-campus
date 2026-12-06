@@ -107,3 +107,51 @@ WHERE NOT EXISTS (SELECT 1 FROM `carbon_factor` WHERE `name` = '节电');
 INSERT INTO `carbon_factor` (`name`, `unit`, `emission_factor`, `status`)
 SELECT '光盘行动', '次', 0.2600, 1
 WHERE NOT EXISTS (SELECT 1 FROM `carbon_factor` WHERE `name` = '光盘行动');
+
+-- ------------------------------------------------------------
+-- 5. 任务表
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `task` (
+  `id`           BIGINT       NOT NULL AUTO_INCREMENT,
+  `title`        VARCHAR(100) NOT NULL COMMENT '任务标题',
+  `description`  VARCHAR(500) NULL COMMENT '任务说明',
+  `category`     VARCHAR(30)  NOT NULL DEFAULT '低碳行动' COMMENT '任务分类',
+  `points`       INT          NOT NULL DEFAULT 10 COMMENT '完成奖励积分',
+  `target_count` INT          NOT NULL DEFAULT 1 COMMENT '目标次数',
+  `start_date`   DATE         NOT NULL COMMENT '开始日期',
+  `end_date`     DATE         NOT NULL COMMENT '结束日期',
+  `status`       ENUM('active','closed') NOT NULL DEFAULT 'active' COMMENT '任务状态',
+  `created_by`   BIGINT       NULL COMMENT '创建人',
+  `created_at`   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_task_status_end` (`status`, `end_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='低碳任务表';
+
+-- ------------------------------------------------------------
+-- 6. 任务参与表
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `task_participation` (
+  `id`           BIGINT    NOT NULL AUTO_INCREMENT,
+  `task_id`      BIGINT    NOT NULL COMMENT '任务ID',
+  `user_id`      BIGINT    NOT NULL COMMENT '用户ID',
+  `status`       ENUM('joined','completed','abandoned') NOT NULL DEFAULT 'joined' COMMENT '参与状态',
+  `progress`     INT       NOT NULL DEFAULT 0 COMMENT '当前进度',
+  `joined_at`    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `completed_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_task_participation_task_user` (`task_id`, `user_id`),
+  KEY `idx_task_part_user` (`user_id`, `status`),
+  CONSTRAINT `fk_task_part_task` FOREIGN KEY (`task_id`) REFERENCES `task` (`id`),
+  CONSTRAINT `fk_task_part_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='任务参与表';
+
+-- ------------------------------------------------------------
+-- 可选：任务种子数据（已存在则跳过）
+-- ------------------------------------------------------------
+INSERT INTO `task` (`title`, `description`, `category`, `points`, `target_count`, `start_date`, `end_date`, `status`, `created_by`)
+SELECT '七日低碳打卡挑战', '连续 7 天完成低碳打卡，养成绿色生活习惯', '低碳行动', 20, 7, DATE_SUB(CURDATE(), INTERVAL 3 DAY), DATE_ADD(CURDATE(), INTERVAL 7 DAY), 'active', NULL
+WHERE NOT EXISTS (SELECT 1 FROM `task` WHERE `title` = '七日低碳打卡挑战');
+
+INSERT INTO `task` (`title`, `description`, `category`, `points`, `target_count`, `start_date`, `end_date`, `status`, `created_by`)
+SELECT '光盘行动周', '一周内完成 5 次光盘行动打卡', '光盘行动', 10, 5, DATE_SUB(CURDATE(), INTERVAL 1 DAY), DATE_ADD(CURDATE(), INTERVAL 10 DAY), 'active', NULL
+WHERE NOT EXISTS (SELECT 1 FROM `task` WHERE `title` = '光盘行动周');
