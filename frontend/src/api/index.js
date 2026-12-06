@@ -21,7 +21,12 @@ export const factorApi = {
 export const activityApi = {
   // 提交打卡：POST /api/v1/activities
   // 字段：factor_id（因子ID）、amount（数量>0）、image_path（凭证图片路径）
-  submit: (data) => request.post('/activities', data)
+  submit: (data) => request.post('/activities', data),
+
+  // 查询我的打卡记录：GET /api/v1/activities/my
+  // 注意：A 的后端目前还没有这个接口，调用会 404；前端会降级为读本地提交记录
+  // 等 A 补上接口后自动生效，无需改前端
+  myList: () => request.get('/activities/my')
 }
 
 export const reviewApi = {

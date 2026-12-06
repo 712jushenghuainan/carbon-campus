@@ -4,7 +4,9 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { factorApi, activityApi } from '../api'
+import { useUserStore } from '../stores/user'
 
+const userStore = useUserStore()
 const loadingFactors = ref(true)
 const factors = ref([])          // 从后端取的真实因子：[{id,name,unit,ef}]
 const errorMsg = ref('')
@@ -38,12 +40,32 @@ async function handleSubmit() {
   }
   submitting.value = true
   try {
-    result.value = await activityApi.submit({
+    const res = await activityApi.submit({
       factor_id: Number(form.value.factor_id),
       amount: Number(form.value.amount),
       // A 的后端目前接收字符串路径，演示阶段填模拟值即可
       image_path: form.value.image_path || 'demo/evidence.jpg'
     })
+    result.value = res
+
+    // 把本次真实提交结果存到本地，供「打卡记录」页展示（后端暂无查询接口）
+    // 字段与 A 的 activity 表对齐；id 用后端返回的真实打卡编号
+    const data = res && res.data ? res.data : res
+    try {
+      const records = JSON.parse(localStorage.getItem('cc_my_records') || '[]')
+      records.unshift({
+        id: data.activity_id,
+        studentId: userStore.studentId,
+        username: userStore.username || userStore.studentId,
+        factorName: factors.value.find(x => x.id === Number(form.value.factor_id))?.name || '低碳行为',
+        amount: Number(form.value.amount),
+        reduction: Number(data.reduction),
+        status: 'pending',
+        date: new Date().toISOString().slice(0, 10)
+      })
+      localStorage.setItem('cc_my_records', JSON.stringify(records))
+    } catch (e) { /* 本地存储不可用时忽略，不影响提交 */ }
+
     ElMessage.success('打卡成功，等待审核')
     form.value.amount = ''
   } catch (err) {

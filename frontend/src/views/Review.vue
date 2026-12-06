@@ -45,6 +45,17 @@ async function approve(id, row) {
     const res = await reviewApi.approve(numId)
     const points = res && res.points_issued != null ? res.points_issued : (res && res.data && res.data.points_issued)
     ElMessage.success(`审核通过${points != null ? '，发放 ' + points + ' 积分' : ''}`)
+
+    // 同步本地提交记录的状态（同一台电脑测试时，学生再打开打卡记录页能看到已通过）
+    try {
+      const records = JSON.parse(localStorage.getItem('cc_my_records') || '[]')
+      const hit = records.find(x => String(x.id) === String(numId))
+      if (hit) {
+        hit.status = 'approved'
+        localStorage.setItem('cc_my_records', JSON.stringify(records))
+      }
+    } catch (e) { /* 忽略本地存储异常 */ }
+
     if (row) row.status = 'approved'
     else manualId.value = ''   // 手动模式清空输入
   } catch (err) {
