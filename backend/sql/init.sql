@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS `activity` (
   `biz_date`   DATE          NOT NULL COMMENT '业务日期',
   `created_at` TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_activity_user_factor_date` (`user_id`, `factor_id`, `biz_date`),
   KEY `idx_activity_user_date` (`user_id`, `biz_date`),
   KEY `idx_activity_status` (`status`),
   KEY `idx_activity_factor` (`factor_id`),
