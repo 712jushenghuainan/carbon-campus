@@ -19,22 +19,23 @@ export const factorApi = {
 }
 
 export const activityApi = {
-  // 提交打卡：POST /api/v1/activities
-  // 字段：factor_id（因子ID）、amount（数量>0）、image_path（凭证图片路径）
+  // 提交打卡：POST /api/v1/activities（已实现，字段对齐 A 的真实代码）
   submit: (data) => request.post('/activities', data),
 
-  // 查询我的打卡记录：GET /api/v1/activities/my
-  // 注意：A 的后端目前还没有这个接口，调用会 404；前端会降级为读本地提交记录
-  // 等 A 补上接口后自动生效，无需改前端
-  myList: () => request.get('/activities/my')
+  // 查询打卡列表：GET /api/v1/activities
+  // 路径来自 A 的《03-详细设计说明书》表 5-1（打卡记录：本人/审核）
+  // 文档已规划、代码尚未实现；调用 404 时前端降级为读本地提交记录
+  myList: () => request.get('/activities')
 }
 
 export const reviewApi = {
-  // 查询待审核列表：GET /api/v1/review/pending
-  // 注意：A 的后端目前还没有这个接口，调用会 404；前端会自动降级为手动输入编号模式
-  // 等 A 补上接口后，这里无需改动，审核页会自动显示真实列表
-  pending: () => request.get('/review/pending'),
+  // 查询待审核列表：GET /api/v1/reviews/pending
+  // 路径来自 A 的《03-详细设计说明书》表 5-1
+  // 文档已规划、代码尚未实现；调用 404 时审核页降级为手动输入编号模式
+  pending: () => request.get('/reviews/pending'),
 
   // 审核通过：POST /api/v1/review/{id}/approve
+  // 注意：这里保持单数 review，与 A 当前已实现的代码一致（能跑通）；
+  // 她文档写的是复数 /reviews/{id}/approve，等她按文档重构时前端需同步改这一行
   approve: (activityId) => request.post(`/review/${activityId}/approve`)
 }
