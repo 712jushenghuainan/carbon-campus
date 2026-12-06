@@ -28,3 +28,19 @@ Thumbs.db
 # 本地数据库文件
 *.sqlite3
 *.db
+
+# 前端文件
+frontend/node_modules
+frontend/dist
+frontend/dist-ssr
+frontend/*.local
+frontend/logs
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+
+# 前端开发环境变量需要入库（不含密钥，只是接口地址）
+!frontend/.env.development
+

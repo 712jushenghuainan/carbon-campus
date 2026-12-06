@@ -1,0 +1,21 @@
+/* 全局样式与设计规范（环保绿主色） */
+:root {
+  --color-primary: #1f5e46;
+  --color-accent: #2e8b6b;
+  --color-bg: #f4f9f6;
+  --color-text: #212121;
+}
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; padding: 0; min-height: 100%; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+h2 { color: var(--color-primary); margin-top: 0; }
+
+/* 响应式：手机尺寸下栅格占满整行 */
+@media (max-width: 768px) {
+  .el-col { width: 100% !important; }
+  .el-aside { width: 100% !important; }
+}
