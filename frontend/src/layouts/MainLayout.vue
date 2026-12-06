@@ -15,7 +15,9 @@ const allMenus = [
   { path: '/records', title: '打卡记录', icon: 'Document', roles: ['student', 'reviewer', 'admin'] },
   { path: '/review', title: '审核工作台', icon: 'Checked', roles: ['reviewer', 'admin'] },
   { path: '/ranking', title: '排行榜', icon: 'Trophy', roles: ['student', 'reviewer', 'admin'] },
-  { path: '/dashboard', title: '数据看板', icon: 'DataAnalysis', roles: ['admin'] }
+  { path: '/dashboard', title: '数据看板', icon: 'DataAnalysis', roles: ['admin'] },
+  { path: '/tasks', title: '任务中心', icon: 'List', roles: ['student', 'reviewer', 'admin'] },
+  { path: '/ai', title: 'AI 助手', icon: 'ChatDotRound', roles: ['student', 'reviewer', 'admin'] }
 ]
 
 // 当前角色能看到的菜单

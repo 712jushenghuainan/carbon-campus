@@ -52,6 +52,18 @@ const routes = [
         name: 'Dashboard',
         component: () => import('../views/Dashboard.vue'),
         meta: { title: '数据看板', roles: ['admin'] }
+      },
+      {
+        path: 'tasks',
+        name: 'Tasks',
+        component: () => import('../views/Tasks.vue'),
+        meta: { title: '任务中心', roles: ['student', 'reviewer', 'admin'] }
+      },
+      {
+        path: 'ai',
+        name: 'AiAssistant',
+        component: () => import('../views/AiAssistant.vue'),
+        meta: { title: 'AI 助手', roles: ['student', 'reviewer', 'admin'] }
       }
     ]
   }

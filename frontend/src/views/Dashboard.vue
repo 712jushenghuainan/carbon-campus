@@ -56,7 +56,11 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <h2>数据看板</h2>
+    <div class="page-header">
+      <h2>数据看板</h2>
+      <el-tag type="warning" size="small">Mock 占位，等待 A 的 /dashboard/stats</el-tag>
+    </div>
+
     <el-alert
       v-if="!hasData"
       title="暂无看板数据，等后端接口就绪或先生成演示数据"
@@ -76,5 +80,12 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px; 
+}
+
 .chart { height: 320px; background: #fff; border-radius: 8px; }
 </style>
