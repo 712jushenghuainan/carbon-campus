@@ -36,6 +36,7 @@ npm run dev
 | 页面 | 路径 | 说明 | 数据来源 |
 |---|---|---|---|
 | 登录 | /login | 学号密码登录，角色跳转 | POST /auth/login |
+| 注册 | /register | 学号/姓名/密码注册，前端校验 | POST /auth/register |
 | 碳账户首页 | /home | 减排、积分、等级、审核状态 | GET /points/balance |
 | 低碳打卡 | /checkin | 因子下拉、单位联动、提交打卡 | GET /factors、POST /activities |
 | 打卡记录 | /records | 状态筛选、日期、空态、错误态 | GET /activities/my |

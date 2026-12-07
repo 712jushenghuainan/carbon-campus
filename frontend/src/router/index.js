@@ -13,6 +13,12 @@ const routes = [
     meta: { public: true, title: '登录' }
   },
   {
+    path: '/register',
+    name: 'Register',
+    component: () => import('../views/Register.vue'),
+    meta: { public: true, title: '注册' }
+  },
+  {
     // 需要登录的页面统一嵌套在主布局里（左侧菜单 + 顶栏）
     path: '/',
     component: MainLayout,

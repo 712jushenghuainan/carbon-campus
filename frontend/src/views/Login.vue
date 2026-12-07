@@ -91,6 +91,9 @@ async function handleLogin() {
         </el-button>
       </el-form>
 
+      <p class="tip">
+        还没有账号？<router-link to="/register" class="link">立即注册</router-link>
+      </p>
       <p class="tip">演示账号请向组长 A 获取（学生 / 审核员 / 管理员各一个）</p>
     </div>
   </div>
@@ -116,4 +119,5 @@ async function handleLogin() {
 .submit-btn { width: 100%; margin-top: 8px; }
 .error-alert { margin-bottom: 12px; }
 .tip { text-align: center; color: #9e9e9e; font-size: 12px; margin-top: 20px; }
+.link { color: #1f5e46; font-weight: 500; }
 </style>
