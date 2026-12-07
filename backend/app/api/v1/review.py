@@ -8,6 +8,7 @@ from app.models.carbon_factor import CarbonFactor
 from app.models.points_ledger import PointsLedger
 from app.models.user import User
 from app.services.carbon_calc import calculate_points
+from app.services.task_progress import apply_activity_to_tasks
 
 router = APIRouter(prefix="/review", tags=["审核工作台"])
 
@@ -78,10 +79,14 @@ def approve_activity(
         ref_id=activity.id,
     )
     db.add(ledger)
+    task_progress = apply_activity_to_tasks(db, activity)
     db.commit()
 
     return {
         "code": 0,
         "message": "审核通过，积分已发放",
-        "data": {"points_issued": points},
+        "data": {
+            "points_issued": points,
+            "task_progress": task_progress,
+        },
     }
