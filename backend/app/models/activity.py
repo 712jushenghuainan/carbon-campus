@@ -1,8 +1,11 @@
-from sqlalchemy import Column, BigInteger, String, DECIMAL, Enum, Date, TIMESTAMP, text
+from sqlalchemy import Column, BigInteger, String, DECIMAL, Enum, Date, TIMESTAMP, UniqueConstraint, text
 from app.models.base import Base
 
 class Activity(Base):
     __tablename__ = "activity"
+    __table_args__ = (
+        UniqueConstraint("user_id", "factor_id", "biz_date", name="uk_activity_user_factor_date"),
+    )
 
     id = Column(BigInteger, primary_key=True, autoincrement=True)
     user_id = Column(BigInteger, nullable=False)
