@@ -1,62 +1,38 @@
 <script setup>
-// 碳账户首页：累计减排、积分、等级、快捷入口
-// 优先读本机真实打卡记录（当前登录人 + 已审核通过），积分公式与后端一致。
-// A 的碳账户接口就绪后，把 loadAccount 换成接口调用即可。
+// 碳账户首页：积分、减排、等级、审核状态全部来自真实接口 GET /api/v1/points/balance
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { pointsApi } from '../api'
 import { useUserStore } from '../stores/user'
 
 const router = useRouter()
 const userStore = useUserStore()
 
-// 三态：loading（加载中）、error（加载失败）、数据为空
 const loading = ref(true)
 const errorMsg = ref('')
 const account = ref(null)
-const isDemo = ref(false)
 
-// 等级阈值：按积分划分，口径与 A 确认后可调整
-function levelOf(points) {
-  if (points >= 1000) return '碳中和先锋'
-  if (points >= 300) return '低碳达人'
-  if (points >= 50) return '绿色新星'
-  return '低碳新人'
-}
-
-function loadAccount() {
-  let records = []
+async function loadAccount() {
+  loading.value = true
+  errorMsg.value = ''
   try {
-    records = JSON.parse(localStorage.getItem('cc_my_records') || '[]')
-  } catch (e) { records = [] }
-
-  // 只统计当前登录人、且已审核通过的打卡
-  const mine = records.filter(r => r.status === 'approved' && r.studentId === userStore.studentId)
-  if (!mine.length) {
-    // 没有真实数据时显示空态，不再编造数字
-    account.value = null
-    return
-  }
-
-  const totalReduction = mine.reduce((sum, r) => sum + Number(r.reduction || 0), 0)
-  const points = mine.reduce((sum, r) => sum + Math.max(0, Math.round(100 * Number(r.reduction || 0))), 0)
-  account.value = {
-    totalReduction: Number(totalReduction.toFixed(3)),
-    points,
-    level: levelOf(points),
-    badgeCount: mine.length
-  }
-}
-
-onMounted(async () => {
-  try {
-    await new Promise(resolve => setTimeout(resolve, 400))
-    loadAccount()
+    const data = await pointsApi.balance()
+    account.value = {
+      totalReduction: Number(data.totalReduction || 0),
+      points: Number(data.points || 0),
+      level: data.level || '低碳新人',
+      badgeCount: Number(data.badgeCount || 0),
+      approvedCount: Number(data.approvedCount || 0),
+      pendingCount: Number(data.pendingCount || 0)
+    }
   } catch (err) {
-    errorMsg.value = err.message || '数据加载失败'
+    errorMsg.value = err.message || '碳账户数据加载失败'
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadAccount)
 </script>
 
 <template>
@@ -64,49 +40,59 @@ onMounted(async () => {
     <h2>碳账户首页</h2>
     <p class="welcome">你好，{{ userStore.studentId || '同学' }}，继续记录你的低碳行动吧</p>
 
-    <!-- 加载态 -->
     <el-skeleton v-if="loading" :rows="4" animated />
 
-    <!-- 错误态 -->
-    <el-alert v-else-if="errorMsg" :title="errorMsg" type="error" show-icon />
+    <el-alert v-else-if="errorMsg" :title="errorMsg" type="error" show-icon>
+      <template #default>
+        <el-button size="small" type="primary" @click="loadAccount">重试</el-button>
+      </template>
+    </el-alert>
 
-    <!-- 空态：无已通过的打卡，不再显示假数字 -->
-    <el-empty v-else-if="!account" description="暂无碳账户数据，去打卡并通过审核后这里会显示真实积分" />
+    <template v-else>
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-card class="stat-card">
+            <div class="stat-label">累计减排</div>
+            <div class="stat-value">{{ account.totalReduction }} <small>kg</small></div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card class="stat-card">
+            <div class="stat-label">当前积分</div>
+            <div class="stat-value">{{ account.points }}</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card class="stat-card">
+            <div class="stat-label">碳等级</div>
+            <div class="stat-value small-text">{{ account.level }}</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card class="stat-card">
+            <div class="stat-label">已获徽章</div>
+            <div class="stat-value">{{ account.badgeCount }} <small>枚</small></div>
+          </el-card>
+        </el-col>
+      </el-row>
 
-    <!-- 正常态：四张数据卡 -->
-    <el-row v-else :gutter="20">
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-label">累计减排</div>
-          <div class="stat-value">{{ account.totalReduction }} <small>kg</small></div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-label">当前积分</div>
-          <div class="stat-value">{{ account.points }}</div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-label">碳等级</div>
-          <div class="stat-value small-text">{{ account.level }}</div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-label">已获徽章</div>
-          <div class="stat-value">{{ account.badgeCount }} <small>枚</small></div>
-        </el-card>
-      </el-col>
-    </el-row>
+      <el-alert
+        class="mt"
+        type="info"
+        :closable="false"
+        show-icon
+        :title="`已通过 ${account.approvedCount} 次，待审核 ${account.pendingCount} 次`"
+        description="积分和减排量来自后端审核通过后的真实数据。"
+      />
 
-    <!-- 快捷入口：打卡三步内完成 -->
-    <el-card v-if="!loading && account" class="quick-card" header="快捷操作">
-      <el-button type="primary" @click="router.push('/checkin')">去打卡</el-button>
-      <el-button @click="router.push('/records')">查看记录</el-button>
-      <el-button @click="router.push('/ranking')">看排行榜</el-button>
-    </el-card>
+      <el-card class="quick-card" header="快捷操作">
+        <el-button type="primary" @click="router.push('/checkin')">去打卡</el-button>
+        <el-button @click="router.push('/records')">查看记录</el-button>
+        <el-button @click="router.push('/ranking')">看排行榜</el-button>
+        <el-button @click="router.push('/tasks')">任务中心</el-button>
+        <el-button @click="router.push('/ai')">AI 助手</el-button>
+      </el-card>
+    </template>
   </div>
 </template>
 
@@ -118,4 +104,5 @@ onMounted(async () => {
 .stat-value small { font-size: 14px; }
 .small-text { font-size: 22px; }
 .quick-card { margin-top: 24px; }
+.mt { margin-top: 20px; }
 </style>

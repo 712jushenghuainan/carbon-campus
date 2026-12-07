@@ -1,78 +1,167 @@
 <script setup>
-// 数据看板：ECharts 三张图（趋势折线、结构饼图、班级对比柱状）
-// A 的看板接口尚未提供，用 Mock 数据；含空态兜底
+// 数据看板：真实接口
+// - GET /dashboard/summary
+// - GET /dashboard/trend
+// - GET /dashboard/composition
+// - GET /dashboard/class-compare（当前后端明确返回空列表）
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import * as echarts from 'echarts'
+import { dashboardApi } from '../api'
+
+const loading = ref(true)
+const errorMsg = ref('')
+const summary = ref(null)
 
 const trendRef = ref(null)
 const structureRef = ref(null)
 const compareRef = ref(null)
-const hasData = ref(true) // 无数据时设为 false，展示空态
 let charts = []
 
-onMounted(async () => {
-  await nextTick()
-  if (!hasData.value) return
-  // 趋势折线图
-  const c1 = echarts.init(trendRef.value)
-  c1.setOption({
-    title: { text: '近 7 日减排趋势' },
-    tooltip: { trigger: 'axis' },
-    xAxis: { type: 'category', data: ['周一','周二','周三','周四','周五','周六','周日'] },
-    yAxis: { type: 'value', name: 'kg' },
-    series: [{ type: 'line', smooth: true, data: [2.1, 3.4, 2.8, 4.2, 3.9, 5.1, 4.6] }]
-  })
-  // 结构饼图
-  const c2 = echarts.init(structureRef.value)
-  c2.setOption({
-    title: { text: '行为结构占比' },
-    tooltip: { trigger: 'item' },
-    series: [{ type: 'pie', radius: '60%', data: [
-      { value: 40, name: '步行骑行' }, { value: 25, name: '节水节电' },
-      { value: 20, name: '光盘行动' }, { value: 15, name: '二手循环' }
-    ]}]
-  })
-  // 班级对比柱状图
-  const c3 = echarts.init(compareRef.value)
-  c3.setOption({
-    title: { text: '班级减排对比' },
-    tooltip: { trigger: 'axis' },
-    xAxis: { type: 'category', data: ['软件1班','软件2班','计算机1班'] },
-    yAxis: { type: 'value', name: 'kg' },
-    series: [{ type: 'bar', data: [860, 820, 780] }]
-  })
-  charts = [c1, c2, c3]
-  window.addEventListener('resize', handleResize)
-})
+function initChart(el, option) {
+  if (!el) return null
+  const chart = echarts.init(el)
+  chart.setOption(option)
+  charts.push(chart)
+  return chart
+}
+
+async function loadDashboard() {
+  loading.value = true
+  errorMsg.value = ''
+  charts.forEach(c => c.dispose())
+  charts = []
+  try {
+    const [summaryRes, trendRes, compositionRes, compareRes] = await Promise.all([
+      dashboardApi.summary(),
+      dashboardApi.trend(7),
+      dashboardApi.composition('week'),
+      dashboardApi.classCompare('week')
+    ])
+
+    summary.value = {
+      totalReduction: Number(summaryRes.totalReduction || 0),
+      totalPoints: Number(summaryRes.totalPoints || 0),
+      studentCount: Number(summaryRes.studentCount || 0),
+      approvedCount: Number(summaryRes.approvedCount || 0),
+      pendingCount: Number(summaryRes.pendingCount || 0)
+    }
+
+    await nextTick()
+
+    initChart(trendRef.value, {
+      title: { text: '近 7 日减排趋势' },
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['减排量(kg)', '积分'], bottom: 0 },
+      xAxis: { type: 'category', data: trendRes.dates || [] },
+      yAxis: [
+        { type: 'value', name: 'kg' },
+        { type: 'value', name: '积分' }
+      ],
+      series: [
+        {
+          name: '减排量(kg)',
+          type: 'line',
+          smooth: true,
+          data: trendRes.reduction || []
+        },
+        {
+          name: '积分',
+          type: 'bar',
+          yAxisIndex: 1,
+          data: trendRes.points || []
+        }
+      ]
+    })
+
+    initChart(structureRef.value, {
+      title: { text: '低碳行为结构占比' },
+      tooltip: { trigger: 'item', formatter: '{b}: {c} kg ({d}%)' },
+      series: [
+        {
+          type: 'pie',
+          radius: '60%',
+          data: (compositionRes || []).map(x => ({
+            name: x.name,
+            value: x.value
+          }))
+        }
+      ]
+    })
+
+    const compareList = Array.isArray(compareRes) ? compareRes : []
+    initChart(compareRef.value, {
+      title: { text: '班级减排对比' },
+      tooltip: { trigger: 'axis' },
+      xAxis: { type: 'category', data: compareList.map(x => x.name || x.className || '班级') },
+      yAxis: { type: 'value', name: 'kg' },
+      series: [
+        {
+          type: 'bar',
+          data: compareList.map(x => x.reduction || x.value || 0)
+        }
+      ]
+    })
+  } catch (err) {
+    errorMsg.value = err.message || '看板数据加载失败'
+  } finally {
+    loading.value = false
+  }
+}
 
 function handleResize() {
   charts.forEach(c => c.resize())
 }
+
+onMounted(loadDashboard)
+onMounted(() => window.addEventListener('resize', handleResize))
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
   charts.forEach(c => c.dispose())
+  charts = []
 })
 </script>
 
 <template>
   <div>
-    <div class="page-header">
-      <h2>数据看板</h2>
-      <el-tag type="warning" size="small">Mock 占位，等待 A 的 /dashboard/stats</el-tag>
-    </div>
+    <h2>数据看板</h2>
+    <p class="sub">图表数据来自后端真实统计接口；班级对比因后端暂未建 class 表显示空态。</p>
 
     <el-alert
-      v-if="!hasData"
-      title="暂无看板数据，等后端接口就绪或先生成演示数据"
-      type="info"
+      v-if="errorMsg"
+      :title="errorMsg"
+      type="error"
       show-icon
-    />
-    <template v-else>
+      class="mb"
+    >
+      <template #default>
+        <el-button size="small" type="primary" @click="loadDashboard">重试</el-button>
+      </template>
+    </el-alert>
+
+    <el-skeleton v-if="loading" :rows="6" animated />
+
+    <template v-else-if="!errorMsg">
       <el-row :gutter="20">
+        <el-col :span="6"><el-card class="stat-card"><div class="label">累计减排</div><div class="value">{{ summary.totalReduction }} kg</div></el-card></el-col>
+        <el-col :span="6"><el-card class="stat-card"><div class="label">累计积分</div><div class="value">{{ summary.totalPoints }}</div></el-card></el-col>
+        <el-col :span="6"><el-card class="stat-card"><div class="label">学生人数</div><div class="value">{{ summary.studentCount }}</div></el-card></el-col>
+        <el-col :span="6"><el-card class="stat-card"><div class="label">已通过 / 待审核</div><div class="value">{{ summary.approvedCount }} / {{ summary.pendingCount }}</div></el-card></el-col>
+      </el-row>
+
+      <el-alert
+        class="mt"
+        type="info"
+        :closable="false"
+        show-icon
+        title="班级榜暂未接入"
+        description="后端目前没有 class 表，class-compare 返回空列表，前端不展示假排名。"
+      />
+
+      <el-row :gutter="20" class="mt">
         <el-col :span="12"><div ref="trendRef" class="chart" /></el-col>
         <el-col :span="12"><div ref="structureRef" class="chart" /></el-col>
       </el-row>
-      <el-row :gutter="20" style="margin-top:20px">
+      <el-row :gutter="20" class="mt">
         <el-col :span="24"><div ref="compareRef" class="chart" /></el-col>
       </el-row>
     </template>
@@ -80,12 +169,11 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.page-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px; 
-}
-
+.sub { color: #616161; margin: 8px 0 20px; }
+.mb { margin-bottom: 16px; }
+.mt { margin-top: 20px; }
+.stat-card { text-align: center; }
+.stat-card .label { color: #616161; font-size: 14px; }
+.stat-card .value { color: #1f5e46; font-size: 24px; font-weight: bold; margin-top: 8px; }
 .chart { height: 320px; background: #fff; border-radius: 8px; }
 </style>

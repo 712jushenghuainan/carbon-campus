@@ -1,41 +1,83 @@
-// API 接口集中管理，字段名严格对齐成员A的后端代码
+// API 接口集中管理，路径与 A 在 develop 分支上最后确认的接口保持一致
 // 所有请求通过 request.js，它会自动带 token、处理统一响应和错误
 import request from '../utils/request'
 
 export const authApi = {
   // 注册：POST /api/v1/auth/register
-  // 字段：student_id（学号）、username（姓名）、password（密码）
   register: (data) => request.post('/auth/register', data),
 
   // 登录：POST /api/v1/auth/login
-  // 返回：{ access_token, token_type, role } —— 注意这个接口没有 code 包裹
+  // 返回：{ access_token, token_type, role } —— 这个接口没有 code 包裹
   login: (data) => request.post('/auth/login', data)
 }
 
 export const factorApi = {
   // 碳因子列表：GET /api/v1/factors
-  // 返回数组：[{ id, name, unit, ef }]
   list: () => request.get('/factors')
 }
 
 export const activityApi = {
-  // 提交打卡：POST /api/v1/activities（已实现，字段对齐 A 的真实代码）
+  // 提交打卡：POST /api/v1/activities
   submit: (data) => request.post('/activities', data),
 
-  // 查询打卡列表：GET /api/v1/activities
-  // 路径来自 A 的《03-详细设计说明书》表 5-1（打卡记录：本人/审核）
-  // 文档已规划、代码尚未实现；调用 404 时前端降级为读本地提交记录
-  myList: () => request.get('/activities')
+  // 我的打卡记录：GET /api/v1/activities/my
+  myList: (params = {}) => request.get('/activities/my', { params })
 }
 
 export const reviewApi = {
-  // 查询待审核列表：GET /api/v1/reviews/pending
-  // 路径来自 A 的《03-详细设计说明书》表 5-1
-  // 文档已规划、代码尚未实现；调用 404 时审核页降级为手动输入编号模式
-  pending: () => request.get('/reviews/pending'),
+  // 待审核列表：GET /api/v1/review/pending
+  pending: (params = {}) => request.get('/review/pending', { params }),
 
   // 审核通过：POST /api/v1/review/{id}/approve
-  // 注意：这里保持单数 review，与 A 当前已实现的代码一致（能跑通）；
-  // 她文档写的是复数 /reviews/{id}/approve，等她按文档重构时前端需同步改这一行
   approve: (activityId) => request.post(`/review/${activityId}/approve`)
+}
+
+export const pointsApi = {
+  // 我的积分余额与碳账户概览：GET /api/v1/points/balance
+  balance: () => request.get('/points/balance')
+}
+
+export const leaderboardApi = {
+  // 排行榜：GET /api/v1/leaderboards?type=&period=
+  list: ({ type = 'personal', period = 'week', limit = 50 } = {}) =>
+    request.get('/leaderboards', { params: { type, period, limit } })
+}
+
+export const dashboardApi = {
+  // 看板汇总：GET /api/v1/dashboard/summary
+  summary: () => request.get('/dashboard/summary'),
+
+  // 减排与积分趋势：GET /api/v1/dashboard/trend
+  trend: (days = 7) => request.get('/dashboard/trend', { params: { days } }),
+
+  // 行为结构占比：GET /api/v1/dashboard/composition
+  composition: (period = 'week') => request.get('/dashboard/composition', { params: { period } }),
+
+  // 班级对比：GET /api/v1/dashboard/class-compare（当前返回空列表）
+  classCompare: (period = 'week') => request.get('/dashboard/class-compare', { params: { period } })
+}
+
+export const taskApi = {
+  // 进行中的任务列表：GET /api/v1/tasks
+  list: () => request.get('/tasks'),
+
+  // 我的任务：GET /api/v1/tasks/my
+  my: () => request.get('/tasks/my'),
+
+  // 报名任务：POST /api/v1/tasks/{id}/join
+  join: (id) => request.post(`/tasks/${id}/join`),
+
+  // 放弃任务：POST /api/v1/tasks/{id}/abandon
+  abandon: (id) => request.post(`/tasks/${id}/abandon`),
+
+  // 创建任务（管理员）：POST /api/v1/tasks
+  create: (data) => request.post('/tasks', data)
+}
+
+export const aiApi = {
+  // 生成低碳周报：POST /api/v1/ai/weekly-report
+  weeklyReport: () => request.post('/ai/weekly-report'),
+
+  // 低碳问答：POST /api/v1/ai/chat
+  chat: (message) => request.post('/ai/chat', { message })
 }

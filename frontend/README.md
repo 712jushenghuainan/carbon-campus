@@ -35,15 +35,15 @@ npm run dev
 
 | 页面 | 路径 | 说明 | 数据来源 |
 |---|---|---|---|
-| 登录 | /login | 学号密码登录，角色跳转 | 真实接口 /auth/login |
-| 碳账户首页 | /home | 减排、积分、等级、最近记录 | 真实提交记录；积分接口待 A 提供 |
+| 登录 | /login | 学号密码登录，角色跳转 | POST /auth/login |
+| 碳账户首页 | /home | 减排、积分、等级、审核状态 | GET /points/balance |
 | 低碳打卡 | /checkin | 因子下拉、单位联动、提交打卡 | GET /factors、POST /activities |
-| 打卡记录 | /records | 状态筛选、日期、空态、错误态 | 优先真实接口，接口 404 时读本地真实提交记录 |
-| 审核工作台 | /review | 待审列表、审核通过、权限提示 | 待审列表/审核接口；接口未就绪时手动输入编号降级 |
-| 排行榜 | /ranking | 个人/宿舍/班级榜，周/月切换 | 个人榜读本地真实审核记录；服务端榜单待 A 提供 |
-| 数据看板 | /dashboard | 趋势、结构、对比三类图 | 已标注 Mock 占位，等待 GET /dashboard/stats |
-| 任务中心 | /tasks | 任务列表、报名/取消、进度空态 | 等待 GET /tasks、POST /tasks/{id}/join |
-| AI 助手 | /ai | 周报、问答、加载/超时/错误提示空态 | 等待 GET /ai/weekly、POST /ai/chat |
+| 打卡记录 | /records | 状态筛选、日期、空态、错误态 | GET /activities/my |
+| 审核工作台 | /review | 待审列表、审核通过、权限提示 | GET /review/pending、POST /review/{id}/approve |
+| 排行榜 | /ranking | 个人/宿舍/班级榜，周/月切换 | GET /leaderboards |
+| 数据看板 | /dashboard | 汇总卡、趋势、结构、班级对比 | GET /dashboard/summary、/trend、/composition、/class-compare |
+| 任务中心 | /tasks | 任务列表、我的任务、报名/放弃、创建任务 | GET /tasks、GET /tasks/my、POST /tasks/{id}/join、/abandon、POST /tasks |
+| AI 助手 | /ai | 周报、问答、规则建议标注、错误重试 | POST /ai/weekly-report、POST /ai/chat |
 
 ## 目录结构
 

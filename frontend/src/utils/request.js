@@ -13,19 +13,36 @@ request.interceptors.request.use(config => {
   return config
 })
 
+function makeError(message, status, payload) {
+  const error = new Error(message)
+  error.status = status
+  error.payload = payload
+  return error
+}
+
 request.interceptors.response.use(
   response => {
     const data = response.data
+    // 登录接口没有 code 包裹，原样返回
     if (data && data.access_token) return data
+    // A 的后端统一响应：{ code: 0, message: 'ok', data: ... }
     if (data && data.code === 0) return data.data
-    return Promise.reject(new Error(data && data.message ? data.message : '请求失败'))
+    return Promise.reject(makeError(data && data.message ? data.message : '请求失败', response.status, data))
   },
   error => {
-    const detail = error.response && error.response.data && error.response.data.detail
-    if (error.response && error.response.status === 401) {
+    const status = error.response && error.response.status
+    const payload = error.response && error.response.data
+    const detail = payload && payload.detail
+    const message = detail || (payload && payload.message) || '网络异常，请稍后再试'
+
+    if (status === 401) {
       localStorage.removeItem('token')
+      localStorage.removeItem('role')
+      localStorage.removeItem('studentId')
+      localStorage.removeItem('username')
     }
-    return Promise.reject(new Error(detail || '网络异常，请稍后再试'))
+
+    return Promise.reject(makeError(message, status, payload))
   }
 )
 
