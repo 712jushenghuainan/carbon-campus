@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+
 def calculate_reduction(amount: Decimal, emission_factor: Decimal) -> Decimal:
     """
     碳核算公式：R = amount * EF

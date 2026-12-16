@@ -1,8 +1,8 @@
-from typing import Optional
 
+import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt
+from jwt import InvalidTokenError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -21,7 +21,7 @@ def _unauthorized(detail: str = "未登录或登录已过期") -> HTTPException:
 
 
 def get_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
     """从 Authorization: Bearer <token> 解析当前用户。"""
@@ -38,7 +38,7 @@ def get_current_user(
         if user_id is None:
             raise _unauthorized("Token 缺少用户信息")
         user_id_int = int(user_id)
-    except (JWTError, ValueError, TypeError):
+    except (InvalidTokenError, ValueError, TypeError):
         raise _unauthorized("Token 无效或已过期")
 
     user = db.query(User).filter(User.id == user_id_int).first()

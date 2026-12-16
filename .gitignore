@@ -28,3 +28,15 @@ Thumbs.db
 # 本地数据库文件
 *.sqlite3
 *.db
+
+# Generated quality / runtime artifacts
+.coverage
+.coverage.*
+deploy/backups/
+reports/performance/
+reports/security/
+reports/e2e/
+playwright-report/
+test-results/
+.npm-cache/
+.pip-audit-cache/

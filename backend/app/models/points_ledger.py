@@ -1,5 +1,7 @@
-from sqlalchemy import Column, BigInteger, Integer, String, TIMESTAMP, text
+from sqlalchemy import TIMESTAMP, BigInteger, Column, Integer, String, text
+
 from app.models.base import Base
+
 
 class PointsLedger(Base):
     __tablename__ = "points_ledger"

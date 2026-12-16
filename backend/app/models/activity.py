@@ -1,5 +1,17 @@
-from sqlalchemy import Column, BigInteger, String, DECIMAL, Enum, Date, TIMESTAMP, UniqueConstraint, text
+from sqlalchemy import (
+    DECIMAL,
+    TIMESTAMP,
+    BigInteger,
+    Column,
+    Date,
+    Enum,
+    String,
+    UniqueConstraint,
+    text,
+)
+
 from app.models.base import Base
+
 
 class Activity(Base):
     __tablename__ = "activity"

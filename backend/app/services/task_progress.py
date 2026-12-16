@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -55,7 +55,7 @@ def apply_activity_to_tasks(db: Session, activity: Activity) -> list[dict]:
         points_issued = 0
         if completed:
             part.status = "completed"
-            part.completed_at = datetime.utcnow()
+            part.completed_at = datetime.now(UTC).replace(tzinfo=None)
             db.add(
                 PointsLedger(
                     user_id=activity.user_id,

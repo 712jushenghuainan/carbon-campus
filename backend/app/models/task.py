@@ -1,11 +1,11 @@
 from sqlalchemy import (
+    TIMESTAMP,
     BigInteger,
     Column,
     Date,
     Enum,
     Integer,
     String,
-    TIMESTAMP,
     UniqueConstraint,
     text,
 )

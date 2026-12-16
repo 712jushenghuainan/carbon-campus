@@ -1,13 +1,13 @@
-import os
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
     DATABASE_URL: str
-    SECRET_KEY: str = "carbon-campus-secret-key-123" # 用于JWT加密
+    # No development fallback: deployments must provide a unique secret.
+    SECRET_KEY: str
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
-
-    class Config:
-        env_file = ".env"
 
 settings = Settings()

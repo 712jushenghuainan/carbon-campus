@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+
+from app.core.security import create_access_token, get_password_hash, verify_password
 from app.models.base import get_db
 from app.models.user import User
-from app.schemas.user import UserRegister, UserLogin, TokenResponse
-from app.core.security import get_password_hash, verify_password, create_access_token
+from app.schemas.user import TokenResponse, UserLogin, UserRegister
 
 router = APIRouter(prefix="/auth", tags=["认证管理"])
 
