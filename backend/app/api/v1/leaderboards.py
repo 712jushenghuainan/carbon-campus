@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func
@@ -21,7 +21,7 @@ def leaderboards(
     current_user: User = Depends(get_current_user),
 ):
     days = 7 if period == "week" else 30
-    since = datetime.utcnow() - timedelta(days=days)
+    since = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=days)
 
     if board_type == "personal":
         rows = (

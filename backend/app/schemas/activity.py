@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field
 from decimal import Decimal
-from datetime import date
+
+from pydantic import BaseModel, Field
+
 
 class ActivitySubmit(BaseModel):
     factor_id: int = Field(..., description="碳因子ID")

@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.deps import require_roles
+from app.core.metrics import TASK_FAILURES
 from app.models.activity import Activity
 from app.models.base import get_db
 from app.models.carbon_factor import CarbonFactor
@@ -79,7 +80,12 @@ def approve_activity(
         ref_id=activity.id,
     )
     db.add(ledger)
-    task_progress = apply_activity_to_tasks(db, activity)
+    try:
+        task_progress = apply_activity_to_tasks(db, activity)
+    except Exception:
+        TASK_FAILURES.labels(operation="activity_task_progress").inc()
+        db.rollback()
+        raise
     db.commit()
 
     return {
