@@ -1,7 +1,7 @@
 import uuid
 
+import gevent
 from locust import HttpUser, between, task
-from locust.exception import StopUser
 
 
 class CarbonCampusUser(HttpUser):
@@ -13,21 +13,38 @@ class CarbonCampusUser(HttpUser):
         suffix = uuid.uuid4().hex[:14]
         self.student_id = f"L{suffix}"
         self.password = "LoadTest123!"
-        registration = self.client.post(
+        # Keep the requested users alive during setup failures. Every failed
+        # request remains in Locust statistics; initialization retries are not
+        # evidence that the corresponding student session is already ready.
+        while not self.initialize_student():
+            gevent.sleep(1)
+
+    def initialize_student(self):
+        with self.client.post(
             "/api/v1/auth/register",
             json={"student_id": self.student_id, "username": "压测学生", "password": self.password},
             name="POST /auth/register",
-        )
-        if registration.status_code != 200:
-            raise StopUser()
+            timeout=35,
+            catch_response=True,
+        ) as registration:
+            duplicate = (
+                registration.status_code == 400
+                and "已被注册" in registration.text
+            )
+            if duplicate:
+                # A timed-out first registration may have committed already.
+                registration.success()
+            elif registration.status_code != 200:
+                return False
 
         login = self.client.post(
             "/api/v1/auth/login",
             json={"student_id": self.student_id, "password": self.password},
             name="POST /auth/login",
+            timeout=35,
         )
         if login.status_code != 200:
-            raise StopUser()
+            return False
         self.client.headers.update(
             {"Authorization": f"Bearer {login.json()['access_token']}"}
         )
@@ -40,6 +57,7 @@ class CarbonCampusUser(HttpUser):
                 json={"factor_id": factor_id, "amount": "1", "image_path": "load-test.jpg"},
                 name="POST /activities",
             )
+        return True
 
     @task(4)
     def list_my_activities(self):

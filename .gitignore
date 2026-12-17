@@ -1,6 +1,7 @@
 # Python / 虚拟环境
 venv/
 .venv/
+.venv-load/
 env/
 ENV/
 
@@ -39,4 +40,7 @@ reports/e2e/
 playwright-report/
 test-results/
 .npm-cache/
+.npm-cache-c-evidence/
+node_modules/
+.e2e-frontend/
 .pip-audit-cache/

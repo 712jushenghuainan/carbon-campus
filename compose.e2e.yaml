@@ -1,0 +1,8 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/frontend/Dockerfile.vue
+      args:
+        FRONTEND_SOURCE: ${E2E_FRONTEND_SOURCE:-.e2e-frontend/frontend}
+        VITE_API_BASE_URL: /api/v1

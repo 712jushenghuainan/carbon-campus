@@ -43,7 +43,13 @@ def get_current_user(
 
     user = db.query(User).filter(User.id == user_id_int).first()
     if user is None:
+        db.rollback()
         raise _unauthorized("用户不存在")
+    # Do not hold a connection between the auth dependency and sync handler.
+    # Detach loaded scalar fields first so rollback cannot expire them and
+    # trigger another query when the handler reads the authenticated user.
+    db.expunge(user)
+    db.rollback()
     return user
 
 

@@ -1,0 +1,17 @@
+.git
+**/.git
+.venv
+.venv-load
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+.npm-cache*
+.pip-audit-cache
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+reports
+docs
+deploy/backups
