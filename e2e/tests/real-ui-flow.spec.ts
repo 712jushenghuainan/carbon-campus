@@ -28,7 +28,7 @@ for (const amount of [1, 2.5, 0.25]) {
 
       await page.getByRole("menuitem", { name: "低碳打卡", exact: true }).click();
       await expect(page.getByRole("heading", { name: "低碳打卡", exact: true })).toBeVisible();
-      await page.getByRole("combobox").click();
+      await page.getByText("请选择行为类型", { exact: true }).click();
       await page.getByRole("option").first().click();
       await page.getByRole("spinbutton").fill(String(amount));
       await page.getByPlaceholder("如 demo/evidence.jpg").fill(`e2e/${studentId}.jpg`);
