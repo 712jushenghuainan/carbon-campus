@@ -1,6 +1,12 @@
+from fastapi.security import HTTPAuthorizationCredentials
+from sqlalchemy import inspect
+
 from app.api.v1 import auth
+from app.core.deps import get_current_user
+from app.core.security import create_access_token
 from app.main import app
 from app.models.base import get_db
+from tests.helpers import add_user
 
 
 def observe_request_sessions(monkeypatch):
@@ -57,3 +63,18 @@ def test_login_releases_read_transaction_before_password_check(client, monkeypat
     assert response.status_code == 200
     assert response.json()["access_token"]
     assert observed == [False]
+
+
+def test_auth_dependency_releases_connection_before_handler(db_session):
+    user = add_user(db_session)
+    expected_id = user.id
+    token = create_access_token({"sub": str(expected_id), "role": "student"})
+    principal = get_current_user(
+        HTTPAuthorizationCredentials(scheme="Bearer", credentials=token),
+        db_session,
+    )
+    assert not db_session.in_transaction()
+    assert inspect(principal).detached
+    assert principal.id == expected_id
+    assert principal.role == "student"
+    assert not db_session.in_transaction()

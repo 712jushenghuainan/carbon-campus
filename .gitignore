@@ -42,4 +42,5 @@ test-results/
 .npm-cache/
 .npm-cache-c-evidence/
 node_modules/
+.e2e-frontend/
 .pip-audit-cache/
