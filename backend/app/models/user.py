@@ -1,5 +1,7 @@
-from sqlalchemy import Column, BigInteger, String, Enum, TIMESTAMP, text
+from sqlalchemy import TIMESTAMP, BigInteger, Column, Enum, String, text
+
 from app.models.base import Base
+
 
 class User(Base):
     __tablename__ = "user"

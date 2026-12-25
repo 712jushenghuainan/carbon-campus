@@ -1,5 +1,7 @@
-from sqlalchemy import Column, BigInteger, String, DECIMAL, SmallInteger, TIMESTAMP, text
+from sqlalchemy import DECIMAL, TIMESTAMP, BigInteger, Column, SmallInteger, String, text
+
 from app.models.base import Base
+
 
 class CarbonFactor(Base):
     __tablename__ = "carbon_factor"

@@ -41,6 +41,18 @@ frontend/yarn-error.log*
 frontend/pnpm-debug.log*
 frontend/lerna-debug.log*
 
-# 前端开发环境变量需要入库（不含密钥，只是接口地址）
+# 前端环境变量需要入库（不含密钥，只是接口地址）
 !frontend/.env.development
+!frontend/.env.production
 
+# Generated quality / runtime artifacts
+.coverage
+.coverage.*
+deploy/backups/
+reports/performance/
+reports/security/
+reports/e2e/
+playwright-report/
+test-results/
+.npm-cache/
+.pip-audit-cache/

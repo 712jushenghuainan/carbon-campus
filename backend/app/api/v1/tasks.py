@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_roles
 from app.models.base import get_db
+from app.models.carbon_factor import CarbonFactor
 from app.models.task import Task, TaskParticipation
 from app.models.user import User
 from app.schemas.task import TaskCreate
@@ -170,6 +171,8 @@ def abandon_task(
     )
     if not part or part.status == "abandoned":
         raise HTTPException(status_code=400, detail="你还没有报名该任务")
+    if part.status == "completed":
+        raise HTTPException(status_code=400, detail="已完成的任务不能放弃")
 
     part.status = "abandoned"
     db.commit()
@@ -184,6 +187,18 @@ def create_task(
 ):
     if data.end_date < data.start_date:
         raise HTTPException(status_code=400, detail="结束日期不能早于开始日期")
+
+    if data.category != "低碳行动":
+        factor = (
+            db.query(CarbonFactor)
+            .filter(CarbonFactor.name == data.category, CarbonFactor.status == 1)
+            .first()
+        )
+        if not factor:
+            raise HTTPException(
+                status_code=400,
+                detail="分类必须是有效碳因子名称，或使用「低碳行动」作为通用任务",
+            )
 
     task = Task(
         title=data.title,

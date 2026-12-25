@@ -2,12 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.deps import require_roles
+from app.core.metrics import TASK_FAILURES
 from app.models.activity import Activity
 from app.models.base import get_db
 from app.models.carbon_factor import CarbonFactor
 from app.models.points_ledger import PointsLedger
 from app.models.user import User
 from app.services.carbon_calc import calculate_points
+from app.services.task_progress import apply_activity_to_tasks
 
 router = APIRouter(prefix="/review", tags=["审核工作台"])
 
@@ -78,10 +80,19 @@ def approve_activity(
         ref_id=activity.id,
     )
     db.add(ledger)
+    try:
+        task_progress = apply_activity_to_tasks(db, activity)
+    except Exception:
+        TASK_FAILURES.labels(operation="activity_task_progress").inc()
+        db.rollback()
+        raise
     db.commit()
 
     return {
         "code": 0,
         "message": "审核通过，积分已发放",
-        "data": {"points_issued": points},
+        "data": {
+            "points_issued": points,
+            "task_progress": task_progress,
+        },
     }
