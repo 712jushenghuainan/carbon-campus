@@ -1,7 +1,8 @@
 import axios from 'axios'
 
 const request = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  // 生产构建不依赖 .env 时也应使用 /api/v1，避免 build 后请求少 /v1
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   timeout: 10000
 })
 

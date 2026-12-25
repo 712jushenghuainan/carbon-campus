@@ -36,7 +36,8 @@ function medalClass(index) {
     <h2>排行榜</h2>
 
     <div class="toolbar">
-      <el-radio-group v-model="period" @change="loadRanking">
+      <!-- 只靠 watch([activeTab, period]) 触发一次请求，避免 @change 造成重复请求 -->
+      <el-radio-group v-model="period">
         <el-radio-button value="week">周榜</el-radio-button>
         <el-radio-button value="month">月榜</el-radio-button>
       </el-radio-group>

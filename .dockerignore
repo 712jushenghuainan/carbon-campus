@@ -1,0 +1,14 @@
+.git
+.gitignore
+/.env
+/.env.local
+**/node_modules
+**/dist
+**/.venv
+**/venv
+**/__pycache__
+deploy/backups
+reports
+playwright-report
+test-results
+*.log

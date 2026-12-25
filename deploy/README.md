@@ -8,7 +8,7 @@
 4. 打开 `http://localhost:8080/`、`http://localhost:8080/docs`、`http://localhost:8080/healthz`。
 5. 如需演示角色账号，运行 `docker compose exec backend python -m app.sql.seed_demo`；账号学号固定，密码取自 `DEMO_*_PASSWORD` 环境项。只在本地演示库使用。
 
-当前仓库还没有成员 B 的 Vue 工程。`frontend` 容器里的欢迎页仅用于确认 Nginx、API 反向代理和健康检查可用；合并正式前端后，将该 Docker build context 替换为 B 的 `frontend/dist`，不要把欢迎页当成产品前端验收。
+`frontend` 容器已接入成员 B 的 Vue 3 工程：Dockerfile 采用多阶段构建，先执行 `npm ci && npm run build` 生成 `frontend/dist`，再由 Nginx 托管并通过 `/api` 反向代理到 `backend:8000`，路由回退使用 `try_files $uri $uri/ /index.html`。`http://localhost:8080/` 可直接打开真实登录页并完成打卡流程；`/healthz` 用于容器健康检查。
 
 ## 监控
 

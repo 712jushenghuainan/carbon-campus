@@ -6,7 +6,7 @@
 // - 管理员创建任务：POST /tasks
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { taskApi } from '../api'
+import { taskApi, factorApi } from '../api'
 import { useUserStore } from '../stores/user'
 
 const userStore = useUserStore()
@@ -37,6 +37,21 @@ const createForm = reactive({
   end_date: afterDays(7)
 })
 const creating = ref(false)
+// 创建任务的分类只允许「低碳行动」通用任务或已启用的碳因子名，与后端 create_task 校验一致
+const categoryOptions = ref(['低碳行动'])
+
+async function loadCategories() {
+  try {
+    const factors = await factorApi.list()
+    const names = (Array.isArray(factors) ? factors : [])
+      .map(item => item && item.name)
+      .filter(Boolean)
+    categoryOptions.value = Array.from(new Set(['低碳行动', ...names]))
+  } catch {
+    // 因子接口异常时至少保留通用任务分类，不影响任务列表展示
+    categoryOptions.value = ['低碳行动']
+  }
+}
 
 function normalize(row) {
   return {
@@ -108,6 +123,10 @@ async function handleJoin(row) {
 }
 
 async function handleAbandon(row) {
+  if (row.participationStatus === 'completed') {
+    ElMessage.warning('已完成的任务不能放弃')
+    return
+  }
   if (userStore.role !== 'student') {
     ElMessage.warning('只有学生角色可以放弃任务')
     return
@@ -160,12 +179,16 @@ async function handleCreate() {
 }
 
 function actionLabel(row) {
+  if (row.participationStatus === 'completed') return '已完成'
   if (row.joined) return '放弃'
   if (row.participationStatus === 'abandoned') return '再次报名'
   return '报名'
 }
 
-onMounted(loadAll)
+onMounted(() => {
+  loadAll()
+  loadCategories()
+})
 </script>
 
 <template>
@@ -191,7 +214,14 @@ onMounted(loadAll)
           <el-input v-model="createForm.title" placeholder="如：宿舍节能周" />
         </el-form-item>
         <el-form-item label="分类">
-          <el-input v-model="createForm.category" style="width:140px" />
+          <el-select v-model="createForm.category" style="width:140px" placeholder="选择分类">
+            <el-option
+              v-for="item in categoryOptions"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="奖励积分">
           <el-input-number v-model="createForm.points" :min="1" :max="1000" />
@@ -251,8 +281,11 @@ onMounted(loadAll)
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
+            <el-tag v-if="row.participationStatus === 'completed'" type="success" size="small">
+              已完成
+            </el-tag>
             <el-button
-              v-if="row.joined"
+              v-else-if="row.joined"
               size="small"
               type="warning"
               :loading="actingId === row.id"
