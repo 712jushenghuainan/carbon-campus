@@ -1,6 +1,6 @@
 <script setup>
-// 排行榜：真实接口 GET /api/v1/leaderboards?type=&period=
-// 已删除 localStorage 聚合和写死姓名映射；个人/宿舍/班级数据全部来自后端。
+// 排行榜：真实接口 GET /api/v1/leaderboards?type=personal&period=
+// v1.0 前端仅展示个人榜；宿舍榜/班级榜因后端无 dorm/class 表，与 A 协商后不展示。
 import { ref, onMounted, watch } from 'vue'
 import { leaderboardApi } from '../api'
 
@@ -45,8 +45,6 @@ function medalClass(index) {
 
     <el-tabs v-model="activeTab">
       <el-tab-pane label="个人榜" name="personal" />
-      <el-tab-pane label="宿舍榜" name="dorm" />
-      <el-tab-pane label="班级榜" name="class" />
     </el-tabs>
 
     <el-alert
@@ -66,23 +64,20 @@ function medalClass(index) {
     <template v-else-if="!errorMsg">
       <el-empty
         v-if="!list.length"
-        :description="activeTab === 'class' ? '班级榜暂未接入班级表，当前无数据' : '当前周期暂无榜单数据'"
+        description="当前周期暂无榜单数据"
       />
 
       <el-card v-else>
         <div v-for="(item, index) in list" :key="index" class="rank-row" :class="medalClass(index)">
           <span class="rank-no">{{ item.rank || index + 1 }}</span>
           <span class="rank-name">
-            {{ item.name || item.studentId || `宿舍 ${item.dormId || ''}` }}
+            {{ item.name || item.studentId }}
             <small v-if="item.studentId" class="sid">{{ item.studentId }}</small>
             <small v-if="item.count != null" class="sid">完成 {{ item.count }} 次</small>
-            <small v-if="item.memberCount != null" class="sid">{{ item.memberCount }} 人</small>
           </span>
           <span class="rank-score">{{ item.points }} 分</span>
         </div>
       </el-card>
-
-      <p class="note">数据来源：后端积分流水统计。班级榜目前因后端未建 class 表返回空列表，不展示假数据。</p>
     </template>
   </div>
 </template>

@@ -3,7 +3,7 @@
 // - GET /dashboard/summary
 // - GET /dashboard/trend
 // - GET /dashboard/composition
-// - GET /dashboard/class-compare（当前后端明确返回空列表）
+// v1.0 前端仅展示汇总、趋势、结构；班级对比因后端无 class 表，与 A 协商后不展示。
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import * as echarts from 'echarts'
 import { dashboardApi } from '../api'
@@ -14,7 +14,6 @@ const summary = ref(null)
 
 const trendRef = ref(null)
 const structureRef = ref(null)
-const compareRef = ref(null)
 let charts = []
 
 function initChart(el, option) {
@@ -31,11 +30,10 @@ async function loadDashboard() {
   charts.forEach(c => c.dispose())
   charts = []
   try {
-    const [summaryRes, trendRes, compositionRes, compareRes] = await Promise.all([
+    const [summaryRes, trendRes, compositionRes] = await Promise.all([
       dashboardApi.summary(),
       dashboardApi.trend(7),
-      dashboardApi.composition('week'),
-      dashboardApi.classCompare('week')
+      dashboardApi.composition('week')
     ])
 
     summary.value = {
@@ -46,6 +44,8 @@ async function loadDashboard() {
       pendingCount: Number(summaryRes.pendingCount || 0)
     }
 
+    // 必须先结束 loading，让图表容器 div 真正渲染出来，再等 nextTick 初始化 ECharts
+    loading.value = false
     await nextTick()
 
     initChart(trendRef.value, {
@@ -88,19 +88,6 @@ async function loadDashboard() {
       ]
     })
 
-    const compareList = Array.isArray(compareRes) ? compareRes : []
-    initChart(compareRef.value, {
-      title: { text: '班级减排对比' },
-      tooltip: { trigger: 'axis' },
-      xAxis: { type: 'category', data: compareList.map(x => x.name || x.className || '班级') },
-      yAxis: { type: 'value', name: 'kg' },
-      series: [
-        {
-          type: 'bar',
-          data: compareList.map(x => x.reduction || x.value || 0)
-        }
-      ]
-    })
   } catch (err) {
     errorMsg.value = err.message || '看板数据加载失败'
   } finally {
@@ -124,7 +111,7 @@ onUnmounted(() => {
 <template>
   <div>
     <h2>数据看板</h2>
-    <p class="sub">图表数据来自后端真实统计接口；班级对比因后端暂未建 class 表显示空态。</p>
+    <p class="sub">图表数据来自后端真实统计接口。</p>
 
     <el-alert
       v-if="errorMsg"
@@ -148,21 +135,9 @@ onUnmounted(() => {
         <el-col :span="6"><el-card class="stat-card"><div class="label">已通过 / 待审核</div><div class="value">{{ summary.approvedCount }} / {{ summary.pendingCount }}</div></el-card></el-col>
       </el-row>
 
-      <el-alert
-        class="mt"
-        type="info"
-        :closable="false"
-        show-icon
-        title="班级榜暂未接入"
-        description="后端目前没有 class 表，class-compare 返回空列表，前端不展示假排名。"
-      />
-
       <el-row :gutter="20" class="mt">
         <el-col :span="12"><div ref="trendRef" class="chart" /></el-col>
         <el-col :span="12"><div ref="structureRef" class="chart" /></el-col>
-      </el-row>
-      <el-row :gutter="20" class="mt">
-        <el-col :span="24"><div ref="compareRef" class="chart" /></el-col>
       </el-row>
     </template>
   </div>
@@ -175,5 +150,5 @@ onUnmounted(() => {
 .stat-card { text-align: center; }
 .stat-card .label { color: #616161; font-size: 14px; }
 .stat-card .value { color: #1f5e46; font-size: 24px; font-weight: bold; margin-top: 8px; }
-.chart { height: 320px; background: #fff; border-radius: 8px; }
+.chart { height: 320px; background: #fff; border-radius: 8px; box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05); padding: 8px; }
 </style>

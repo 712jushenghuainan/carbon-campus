@@ -76,7 +76,8 @@ onMounted(loadRecords)
 
     <el-skeleton v-if="loading" :rows="5" animated />
     <el-empty v-else-if="!filtered.length" description="暂无打卡记录，先去打卡页提交一条吧" />
-    <el-table v-else :data="filtered" border stripe>
+    <div v-else class="table-scroll">
+    <el-table :data="filtered" border stripe>
       <el-table-column prop="id" label="编号" width="90" />
       <el-table-column prop="factorName" label="行为类型" />
       <el-table-column prop="amount" label="数量" width="100" />
@@ -90,6 +91,7 @@ onMounted(loadRecords)
       </el-table-column>
       <el-table-column prop="date" label="日期" width="120" />
     </el-table>
+    </div>
   </div>
 </template>
 

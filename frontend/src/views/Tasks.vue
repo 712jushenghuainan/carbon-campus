@@ -261,7 +261,8 @@ onMounted(() => {
         description="你还没有报名任务，去全部任务里看看吧"
       />
 
-      <el-table v-else :data="activeTab === 'list' ? taskList : myList" border stripe>
+      <div v-else class="table-scroll">
+      <el-table :data="activeTab === 'list' ? taskList : myList" border stripe>
         <el-table-column prop="title" label="任务名称" min-width="160" />
         <el-table-column prop="category" label="分类" width="120" />
         <el-table-column prop="points" label="奖励积分" width="100" />
@@ -301,6 +302,7 @@ onMounted(() => {
           </template>
         </el-table-column>
       </el-table>
+      </div>
     </template>
   </div>
 </template>

@@ -9,7 +9,7 @@ import { factorApi, activityApi } from '../api'
 const loadingFactors = ref(true)
 const factors = ref([])
 const errorMsg = ref('')
-const form = ref({ factor_id: '', amount: '', image_path: '' })
+const form = ref({ factor_id: '', amount: null, image_path: '' })
 const submitting = ref(false)
 const result = ref(null)
 
@@ -49,7 +49,7 @@ async function handleSubmit() {
     })
     result.value = res
     ElMessage.success('打卡成功，等待审核')
-    form.value.amount = ''
+    form.value.amount = null
   } catch (err) {
     errorMsg.value = err.message || '提交失败，请重试'
   } finally {

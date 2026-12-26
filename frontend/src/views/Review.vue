@@ -69,7 +69,8 @@ onMounted(loadPending)
     <el-skeleton v-if="loading" :rows="5" animated />
     <template v-else-if="!errorMsg">
       <el-empty v-if="!list.length" description="暂无待审核记录" />
-      <el-table v-else :data="list" border stripe>
+      <div v-else class="table-scroll">
+      <el-table :data="list" border stripe>
         <el-table-column prop="id" label="编号" width="90" />
         <el-table-column prop="studentId" label="学号" />
         <el-table-column prop="studentName" label="姓名" />
@@ -88,6 +89,7 @@ onMounted(loadPending)
           </template>
         </el-table-column>
       </el-table>
+      </div>
     </template>
   </div>
 </template>

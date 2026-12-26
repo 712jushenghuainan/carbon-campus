@@ -41,8 +41,8 @@ npm run dev
 | 低碳打卡 | /checkin | 因子下拉、单位联动、提交打卡 | GET /factors、POST /activities |
 | 打卡记录 | /records | 状态筛选、日期、空态、错误态 | GET /activities/my |
 | 审核工作台 | /review | 待审列表、审核通过、权限提示 | GET /review/pending、POST /review/{id}/approve |
-| 排行榜 | /ranking | 个人/宿舍/班级榜，周/月切换 | GET /leaderboards |
-| 数据看板 | /dashboard | 汇总卡、趋势、结构、班级对比 | GET /dashboard/summary、/trend、/composition、/class-compare |
+| 排行榜 | /ranking | 个人榜，周/月切换 | GET /leaderboards?type=personal |
+| 数据看板 | /dashboard | 4 张汇总卡、趋势折线、结构饼图 | GET /dashboard/summary、/trend、/composition |
 | 任务中心 | /tasks | 任务列表、我的任务、报名/放弃、创建任务 | GET /tasks、GET /tasks/my、POST /tasks/{id}/join、/abandon、POST /tasks |
 | AI 助手 | /ai | 周报、问答、规则建议标注、错误重试 | POST /ai/weekly-report、POST /ai/chat |
 

@@ -3,7 +3,7 @@
 // - 周报：POST /api/v1/ai/weekly-report
 // - 问答：POST /api/v1/ai/chat
 // 当前后端是规则模板（source=rule），不是大模型生成，页面必须明确标注。
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { aiApi } from '../api'
 
@@ -15,6 +15,14 @@ const weeklyLoading = ref(false)
 const chatLoading = ref(false)
 const weeklyError = ref('')
 const chatError = ref('')
+
+// 个人榜口径：前端不展示宿舍榜/班级榜，因此周报建议也过滤掉宿舍、班级、室友相关文案
+const irrelevantWords = ['宿舍', '班级', '室友']
+const safeSuggestions = computed(() =>
+  (weekly.value?.suggestions || []).filter(
+    item => !irrelevantWords.some(word => String(item).includes(word))
+  )
+)
 
 function tagType(source, degraded) {
   return source === 'rule' || degraded ? 'warning' : 'success'
@@ -119,9 +127,9 @@ async function sendQuestion() {
               <el-col :span="12">
                 <el-card header="改进建议">
                   <ul>
-                    <li v-for="(item, index) in weekly.suggestions || []" :key="index">{{ item }}</li>
+                    <li v-for="(item, index) in safeSuggestions" :key="index">{{ item }}</li>
                   </ul>
-                  <el-empty v-if="!(weekly.suggestions || []).length" description="暂无建议数据" :image-size="60" />
+                  <el-empty v-if="!safeSuggestions.length" description="暂无建议数据" :image-size="60" />
                 </el-card>
               </el-col>
             </el-row>

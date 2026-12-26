@@ -51,10 +51,7 @@ export const dashboardApi = {
   trend: (days = 7) => request.get('/dashboard/trend', { params: { days } }),
 
   // 行为结构占比：GET /api/v1/dashboard/composition
-  composition: (period = 'week') => request.get('/dashboard/composition', { params: { period } }),
-
-  // 班级对比：GET /api/v1/dashboard/class-compare（当前返回空列表）
-  classCompare: (period = 'week') => request.get('/dashboard/class-compare', { params: { period } })
+  composition: (period = 'week') => request.get('/dashboard/composition', { params: { period } })
 }
 
 export const taskApi = {
