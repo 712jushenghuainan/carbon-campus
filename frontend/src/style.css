@@ -1,0 +1,36 @@
+/* 全局样式与设计规范（环保绿主色） */
+:root {
+  --color-primary: #1f5e46;
+  --color-accent: #2e8b6b;
+  --color-bg: #f4f9f6;
+  --color-text: #212121;
+}
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; padding: 0; min-height: 100%; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+h2 { color: var(--color-primary); margin-top: 0; }
+
+/* 窄屏表格独立横向滚动，不造成整页横向滚动 */
+.table-scroll { width: 100%; overflow-x: auto; }
+.table-scroll .el-table { min-width: 640px; }
+
+/* 移动端抽屉：去掉默认内边距，菜单铺满绿色背景 */
+.mobile-drawer .el-drawer__body { padding: 0; background: #1f5e46; }
+.mobile-drawer .el-menu { border-right: none; }
+
+/* 响应式：390px 手机视口下栅格单列堆叠，整页无横向滚动 */
+@media (max-width: 768px) {
+  html, body, #app { width: 100%; overflow-x: hidden; }
+  h2 { font-size: 20px; }
+  .el-row > .el-col {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .el-card { margin-bottom: 0; }
+  .login-card, .register-card { padding: 24px 20px !important; }
+}
